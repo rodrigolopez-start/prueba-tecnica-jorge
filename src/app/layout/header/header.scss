@@ -1,10 +1,10 @@
 .header {
   display: flex;
   flex-wrap: wrap;
-  align-items: safe center;
+  align-items: safe end;
   justify-content: space-between;
   gap: 0.75rem 1rem;
-  padding-block: 1rem;
+  padding-block: 1rem 0;
   padding-inline: max(1rem, env(safe-area-inset-left, 0px))
     max(1rem, env(safe-area-inset-right, 0px));
   background: #16202b;
@@ -13,28 +13,78 @@
 
 .brand {
   color: #f4f7fb;
-  font-size: clamp(1rem, 0.92rem + 0.6vw, 1.15rem);
+  font-size: clamp(1.2rem, 1.05rem + 0.7vw, 1.45rem);
   font-weight: 700;
+  letter-spacing: 0.04em;
   text-decoration: none;
+  text-transform: uppercase;
   max-inline-size: 100%;
+  line-height: 1.25;
+  padding-block-end: 1rem;
 }
 
 .nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
 }
 
 .nav a {
+  position: relative;
+  justify-content: center;
   color: #c5d0dc;
   text-decoration: none;
-  padding: 0.4rem 0.75rem;
-  border-radius: 999px;
+  padding: 0.7rem 1rem 0.85rem;
   min-block-size: var(--target-size);
+  background: transparent;
 }
 
-.nav a.active,
 .nav a:hover {
-  color: #0f1720;
-  background: #97ce4c;
+  color: #f4f7fb;
+}
+
+.nav a.active {
+  color: #97ce4c;
+}
+
+.nav a.active::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.5rem 0;
+  border-block-end: 3px solid #97ce4c;
+}
+
+.nav a:focus-visible {
+  outline: 2px solid #97ce4c;
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  .nav a.active::after {
+    border-block-end-color: Highlight;
+  }
+}
+
+/* En móvil el título queda centrado sobre las pestañas. */
+@media (max-width: 47.9375rem) {
+  .header {
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .brand {
+    inline-size: 100%;
+    text-align: center;
+    padding-block-end: 0;
+  }
+
+  .nav {
+    inline-size: 100%;
+    justify-content: stretch;
+  }
+
+  .nav a {
+    flex: 1 1 0;
+  }
 }

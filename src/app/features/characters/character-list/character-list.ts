@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import {
@@ -43,6 +43,8 @@ export class CharacterList {
   private readonly router = inject(Router);
   private readonly queryRequests = new Subject<CharacterQuery>();
   private readonly nameInput = new Subject<string>();
+  private readonly pagePicker = viewChild<ElementRef<HTMLDialogElement>>('pagePicker');
+  private closedByFallbackBound = false;
 
   /** Personajes de la página actual. */
   protected readonly characters = signal<Character[]>([]);
@@ -76,6 +78,14 @@ export class CharacterList {
 
   /** Indica si existe una página siguiente. */
   protected readonly hasNext = computed(() => this.pageInfo()?.next != null);
+
+  /** Números de página disponibles para la cuadrícula. */
+  protected readonly pages = computed(() =>
+    Array.from({ length: this.totalPages() }, (_, index) => index + 1),
+  );
+
+  /** Indica si el diálogo para elegir página está abierto. */
+  protected readonly pagePickerOpen = signal(false);
 
   constructor() {
     this.nameInput
@@ -143,6 +153,7 @@ export class CharacterList {
         takeUntilDestroyed(),
       )
       .subscribe((query) => {
+        this.closePagePicker();
         this.currentPage.set(query.page);
         this.nameFilter.set(query.name);
         this.nameDraft.set(query.name);
@@ -191,6 +202,71 @@ export class CharacterList {
     this.loadPage(this.currentPage() + 1);
   }
 
+  /** Abre la cuadrícula para elegir una página. */
+  protected openPagePicker(): void {
+    const dialog = this.pagePicker()?.nativeElement;
+    if (!dialog || this.loading() || this.totalPages() < 1) {
+      return;
+    }
+
+    this.bindClosedByFallback(dialog);
+    if (!dialog.open) {
+      this.showPagePicker(dialog);
+    }
+
+    this.pagePickerOpen.set(true);
+    dialog.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus();
+  }
+
+  /** Cierra la cuadrícula de páginas si está abierta. */
+  protected closePagePicker(): void {
+    const dialog = this.pagePicker()?.nativeElement;
+    if (dialog?.open) {
+      this.hidePagePicker(dialog);
+    }
+
+    this.pagePickerOpen.set(false);
+  }
+
+  /** Sincroniza el estado cuando el diálogo se cierra con Esc, atrás o el fondo. */
+  protected onPagePickerClose(): void {
+    this.pagePickerOpen.set(false);
+  }
+
+  /** Cierra el diálogo al pulsar el fondo en navegadores sin `closedby`. */
+  protected onPagePickerClick(event: MouseEvent): void {
+    const dialog = this.pagePicker()?.nativeElement;
+    if (!dialog || event.target !== dialog) {
+      return;
+    }
+
+    const rect = dialog.getBoundingClientRect();
+    const insideDialog =
+      event.clientY >= rect.top &&
+      event.clientY <= rect.bottom &&
+      event.clientX >= rect.left &&
+      event.clientX <= rect.right;
+
+    if (!insideDialog) {
+      this.hidePagePicker(dialog);
+    }
+  }
+
+  /** Carga la página elegida en la cuadrícula. */
+  protected goToPage(page: number): void {
+    this.closePagePicker();
+
+    if (page === this.currentPage() || this.loading()) {
+      return;
+    }
+
+    if (!Number.isInteger(page) || page < 1 || page > this.totalPages()) {
+      return;
+    }
+
+    this.loadPage(page);
+  }
+
   /** Actualiza la página en la URL y vuelve al inicio del listado. */
   private loadPage(page: number): void {
     this.updateListQuery({
@@ -234,5 +310,36 @@ export class CharacterList {
       name: this.nameFilter(),
       status: this.statusFilter(),
     });
+  }
+
+  /** Abre el diálogo modal; en entornos sin `showModal` usa el atributo `open`. */
+  private showPagePicker(dialog: HTMLDialogElement): void {
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+      return;
+    }
+
+    dialog.setAttribute('open', '');
+  }
+
+  /** Cierra el diálogo; en entornos sin `close` quita el atributo `open`. */
+  private hidePagePicker(dialog: HTMLDialogElement): void {
+    if (typeof dialog.close === 'function') {
+      dialog.close();
+      return;
+    }
+
+    dialog.removeAttribute('open');
+    this.pagePickerOpen.set(false);
+  }
+
+  /** Activa el cierre al pulsar fuera cuando el navegador no soporta `closedby`. */
+  private bindClosedByFallback(dialog: HTMLDialogElement): void {
+    if (this.closedByFallbackBound || 'closedBy' in HTMLDialogElement.prototype) {
+      return;
+    }
+
+    dialog.addEventListener('click', (event) => this.onPagePickerClick(event));
+    this.closedByFallbackBound = true;
   }
 }

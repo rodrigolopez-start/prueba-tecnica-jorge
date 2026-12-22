@@ -27,6 +27,13 @@ body {
   overflow-wrap: break-word;
 }
 
+/* En móvil, el foco no debe quedar oculto detrás de la paginación fija. */
+@media (max-width: 47.9375rem) {
+  html:has(.list--paginated) {
+    scroll-padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 img,
 video {
   max-inline-size: 100%;

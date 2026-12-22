@@ -37,7 +37,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('Explorador de Rick and Morty');
+    expect(compiled.textContent).toContain('Rick and Morty Explorer');
     expect(compiled.textContent).toContain('Personajes');
   });
 });

@@ -1,4 +1,4 @@
-<section class="list">
+<section class="list" [class.list--paginated]="totalPages() > 0">
   <h1>Personajes</h1>
 
   <form class="filters" (submit)="$event.preventDefault()">
@@ -51,10 +51,45 @@
       <button type="button" (click)="goToPrevious()" [disabled]="!hasPrevious() || loading()">
         Anterior
       </button>
-      <p>Página {{ currentPage() }} de {{ totalPages() }}</p>
+      <button
+        type="button"
+        class="pagination__current"
+        (click)="openPagePicker()"
+        [disabled]="loading()"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="pagePickerOpen()"
+        aria-controls="page-picker"
+      >
+        Página {{ currentPage() }} de {{ totalPages() }}
+      </button>
       <button type="button" (click)="goToNext()" [disabled]="!hasNext() || loading()">
         Siguiente
       </button>
     </nav>
+
+    <dialog
+      #pagePicker
+      id="page-picker"
+      class="page-picker"
+      closedby="any"
+      aria-labelledby="page-picker-title"
+      (close)="onPagePickerClose()"
+    >
+      <h1 id="page-picker-title">Elige una página</h1>
+      <div class="page-picker__grid">
+        @for (page of pages(); track page) {
+          <button
+            type="button"
+            (click)="goToPage(page)"
+            [class.page-picker__page--current]="page === currentPage()"
+            [attr.aria-current]="page === currentPage() ? 'page' : null"
+            [attr.aria-label]="'Ir a la página ' + page"
+          >
+            {{ page }}
+          </button>
+        }
+      </div>
+      <button type="button" class="page-picker__close" (click)="closePagePicker()">Cerrar</button>
+    </dialog>
   }
 </section>

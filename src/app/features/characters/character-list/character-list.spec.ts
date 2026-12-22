@@ -143,6 +143,52 @@ describe('CharacterList', () => {
     expect(harness.routeNativeElement?.textContent).toContain('Página 2 de 42');
   });
 
+  it('debe ir directo a una página elegida en la cuadrícula', async () => {
+    const fixture = TestBed.createComponent(CharacterList);
+    await flushCharacters(
+      fixture,
+      'https://rickandmortyapi.com/api/character?page=1',
+      firstPage,
+    );
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const pageButton = Array.from(compiled.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes('Página 1 de 42'),
+    );
+
+    pageButton?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const dialog = compiled.querySelector('dialog');
+    expect(dialog?.open).toBe(true);
+    expect(dialog?.textContent).toContain('Elige una página');
+
+    const targetPage = Array.from(dialog?.querySelectorAll('button') ?? []).find(
+      (button) => button.getAttribute('aria-label') === 'Ir a la página 40',
+    );
+    targetPage?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=40').flush({
+      info: {
+        count: 826,
+        pages: 42,
+        next: 'https://rickandmortyapi.com/api/character?page=41',
+        prev: 'https://rickandmortyapi.com/api/character?page=39',
+      },
+      results: [{ ...rick, id: 781, name: 'Personaje de la página 40' }],
+    });
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(compiled.textContent).toContain('Personaje de la página 40');
+    expect(compiled.textContent).toContain('Página 40 de 42');
+    expect(compiled.querySelector('dialog')?.open).toBe(false);
+  });
+
   it('debe cargar la página siguiente al pulsar Siguiente', async () => {
     const fixture = TestBed.createComponent(CharacterList);
     await flushCharacters(

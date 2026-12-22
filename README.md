@@ -1,11 +1,11 @@
-# Explorador de Rick and Morty
+# Rick and Morty Explorer
 
 Aplicación web en Angular para visualizar, buscar y gestionar personajes de Rick and Morty mediante la API pública [https://rickandmortyapi.com/api](https://rickandmortyapi.com/api).
 
 ## Funcionalidades
 
 - Listado de personajes en tarjetas con imagen, nombre, especie y estado.
-- Paginación usando los metadatos de la API (`page`, `pages`, `next` y `prev`).
+- Paginación usando los metadatos de la API (`page`, `pages`, `next` y `prev`), con una cuadrícula para ir directo a cualquier página. En móvil la paginación permanece visible al pie de la pantalla.
 - Búsqueda por nombre con debounce y filtro por estado.
 - Pantalla de detalle en `/characters/:id` con imagen, nombre, estado, especie, género, origen, última ubicación conocida y cantidad de episodios.
 - Favoritos: agregar o quitar desde la tarjeta y el detalle, sección `/favorites` y persistencia en `LocalStorage` sin duplicados.
@@ -102,6 +102,7 @@ src/app/
 - **Favoritos en un servicio con Signals y `LocalStorage`.** La clave es `rick-and-morty-favorites`. Se guarda una copia del personaje para pintar la sección de favoritos sin volver a pedir cada detalle. Los duplicados se evitan por `id`. Si el dato guardado es inválido, el listado inicia vacío.
 - **Componentes reutilizables.** La tarjeta, el botón de favorito, el spinner, el error y el vacío se comparten entre listado, detalle y favoritos.
 - **Estilos SCSS y diseño responsive.** La grilla usa `auto-fill` y `minmax()`, los filtros se apilan en pantallas chicas y el detalle pasa de una columna a dos cuando hay espacio. No se añadió una librería de UI para mantener el proyecto liviano.
+- **Salto directo de página.** Al pulsar “Página X de Y” se abre un diálogo con una cuadrícula de todas las páginas. En pantallas de hasta 767 px la paginación queda fija al pie para cambiar de página sin llegar al final del listado; en tablet y escritorio sigue al final del contenido.
 - **Carga diferida de rutas.** Listado, detalle y favoritos se importan con `loadComponent()`. El bundle inicial solo incluye el armazón de la aplicación; cada pantalla se descarga al entrar a su ruta.
 - **Carga diferida de imágenes.** En listado y favoritos, las primeras seis tarjetas se piden de inmediato y la primera lleva `fetchpriority="high"`. El resto usa `loading="lazy"`. La imagen del detalle se carga con prioridad alta porque es el contenido principal de esa pantalla.
 - **Docker de desarrollo.** La imagen usa Node 24 Alpine y `ng serve` en el puerto 4200, con volúmenes para recarga en caliente. Es el entorno principal de trabajo de esta prueba.

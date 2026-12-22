@@ -39,6 +39,15 @@ h1 {
   background: #16202b;
   color: #f4f7fb;
   font: inherit;
+  font-size: max(1rem, 1em);
+}
+
+/* En móvil los filtros ocupan todo el ancho disponible. */
+@media (max-width: 47.9375rem) {
+  .filters label {
+    flex: 1 1 100%;
+    max-inline-size: none;
+  }
 }
 
 .filters select {
@@ -79,11 +88,6 @@ h1 {
   margin-top: 1.5rem;
 }
 
-.pagination p {
-  margin: 0;
-  color: #c5d0dc;
-}
-
 .pagination button {
   border: 0;
   border-radius: 999px;
@@ -100,4 +104,111 @@ h1 {
   background: #2a3a4a;
   color: #8b98a5;
   cursor: not-allowed;
+}
+
+.pagination__current {
+  background: #16202b;
+  color: #f4f7fb;
+  border: 1px solid #97ce4c;
+}
+
+.pagination__current:disabled {
+  border-color: #2a3a4a;
+}
+
+.page-picker {
+  inline-size: min(100% - 2rem, 24rem);
+  max-block-size: min(80dvh, 32rem);
+  margin: auto;
+  padding: 1.25rem;
+  border: 1px solid #2a3a4a;
+  border-radius: 1rem;
+  background: #16202b;
+  color: #f4f7fb;
+}
+
+.page-picker:modal {
+  overscroll-behavior: contain;
+}
+
+.page-picker::backdrop {
+  background: rgb(15 23 32 / 72%);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.page-picker h1 {
+  margin: 0 0 1rem;
+  font-size: 1.2rem;
+}
+
+.page-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 2.75rem), 1fr));
+  gap: 0.5rem;
+  max-block-size: min(52dvh, 22rem);
+  overflow: auto;
+}
+
+.page-picker__grid button {
+  min-inline-size: var(--target-size);
+  min-block-size: var(--target-size);
+  border: 1px solid #2a3a4a;
+  border-radius: 0.6rem;
+  background: #0f1720;
+  color: #f4f7fb;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.page-picker__page--current {
+  border-color: #97ce4c;
+  background: #97ce4c;
+  color: #0f1720;
+}
+
+.page-picker__close {
+  display: block;
+  inline-size: 100%;
+  margin-top: 1rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  background: #2a3a4a;
+  color: #f4f7fb;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* En móvil la paginación permanece visible al pie de la pantalla. */
+@media (max-width: 47.9375rem) {
+  .list--paginated {
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pagination {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 10;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding-block: 0.75rem max(0.75rem, env(safe-area-inset-bottom, 0px));
+    padding-inline: max(0.75rem, env(safe-area-inset-left, 0px))
+      max(0.75rem, env(safe-area-inset-right, 0px));
+    background: #16202b;
+    border-top: 1px solid #2a3a4a;
+  }
+
+  .pagination button {
+    padding-inline: 0.75rem;
+  }
+
+  .pagination__current {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
 }
