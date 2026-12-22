@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { Character } from '../../core/models/character.model';
 import { CharacterCard } from './character-card';
@@ -21,6 +22,7 @@ describe('CharacterCard', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CharacterCard],
+      providers: [provideRouter([])],
     }).compileComponents();
   });
 
@@ -37,5 +39,6 @@ describe('CharacterCard', () => {
     expect(compiled.textContent).toContain('Rick Sanchez');
     expect(compiled.textContent).toContain('Human');
     expect(compiled.textContent).toContain('Vivo');
+    expect(compiled.querySelector('a')?.getAttribute('href')).toBe('/characters/1');
   });
 });

@@ -1,4 +1,8 @@
-<article class="card">
+<a
+  class="card"
+  [routerLink]="['/characters', character().id]"
+  queryParamsHandling="preserve"
+>
   <img
     class="card__image"
     [src]="character().image"
@@ -12,4 +16,4 @@
       {{ statusLabel(character().status) }}
     </p>
   </div>
-</article>
+</a>

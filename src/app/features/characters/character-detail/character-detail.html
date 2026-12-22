@@ -1,0 +1,67 @@
+<section class="detail">
+  <a class="detail__back" routerLink="/characters" queryParamsHandling="preserve">
+    <svg
+      class="detail__back-icon"
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M15 18l-6-6 6-6" />
+    </svg>
+    <span>Volver al listado</span>
+  </a>
+
+  @if (loading()) {
+    <app-loading-spinner message="Cargando personaje..." />
+  } @else if (error()) {
+    <app-error-state [message]="error() ?? ''" (retry)="retry()" />
+  } @else if (notFound()) {
+    <app-empty-state
+      title="No se encontró el personaje."
+      description="Vuelve al listado para elegir otro personaje."
+    />
+  } @else if (character(); as current) {
+    <article class="detail__content">
+      <img
+        class="detail__image"
+        [src]="current.image"
+        [alt]="'Imagen de ' + current.name"
+      />
+
+      <div class="detail__info">
+        <h1>{{ current.name }}</h1>
+
+        <dl>
+          <div>
+            <dt>Estado</dt>
+            <dd>{{ statusLabel(current.status) }}</dd>
+          </div>
+          <div>
+            <dt>Especie</dt>
+            <dd>{{ current.species }}</dd>
+          </div>
+          <div>
+            <dt>Género</dt>
+            <dd>{{ genderLabel(current.gender) }}</dd>
+          </div>
+          <div>
+            <dt>Origen</dt>
+            <dd>{{ current.origin.name }}</dd>
+          </div>
+          <div>
+            <dt>Última ubicación conocida</dt>
+            <dd>{{ current.location.name }}</dd>
+          </div>
+          <div>
+            <dt>Episodios</dt>
+            <dd>{{ current.episode.length }}</dd>
+          </div>
+        </dl>
+      </div>
+    </article>
+  }
+</section>

@@ -1,9 +1,11 @@
 import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Character, CharacterStatus } from '../../core/models/character.model';
 
 /** Tarjeta reutilizable con imagen, nombre, especie y estado. */
 @Component({
   selector: 'app-character-card',
+  imports: [RouterLink],
   templateUrl: './character-card.html',
   styleUrl: './character-card.scss',
 })

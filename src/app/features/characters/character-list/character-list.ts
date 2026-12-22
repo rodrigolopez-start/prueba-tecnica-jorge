@@ -1,10 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import {
   catchError,
   debounceTime,
   distinctUntilChanged,
+  map,
   of,
   Subject,
   switchMap,
@@ -37,6 +39,8 @@ interface CharacterQuery {
 })
 export class CharacterList {
   private readonly characterService = inject(CharacterService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly queryRequests = new Subject<CharacterQuery>();
   private readonly nameInput = new Subject<string>();
 
@@ -77,9 +81,11 @@ export class CharacterList {
     this.nameInput
       .pipe(debounceTime(400), distinctUntilChanged(), takeUntilDestroyed())
       .subscribe((name) => {
-        this.nameFilter.set(name);
-        this.currentPage.set(1);
-        this.emitQuery();
+        this.updateListQuery({
+          page: 1,
+          name,
+          status: this.statusFilter(),
+        });
       });
 
     this.queryRequests
@@ -124,7 +130,25 @@ export class CharacterList {
         this.loading.set(false);
       });
 
-    this.emitQuery();
+    // La URL es la fuente de verdad: al volver del detalle se restaura el mismo listado.
+    this.route.queryParamMap
+      .pipe(
+        map((params) => this.readQuery(params)),
+        distinctUntilChanged(
+          (previous, current) =>
+            previous.page === current.page &&
+            previous.name === current.name &&
+            previous.status === current.status,
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((query) => {
+        this.currentPage.set(query.page);
+        this.nameFilter.set(query.name);
+        this.nameDraft.set(query.name);
+        this.statusFilter.set(query.status);
+        this.emitQuery();
+      });
   }
 
   /** Actualiza el texto de búsqueda y espera a que el usuario deje de escribir. */
@@ -137,9 +161,11 @@ export class CharacterList {
   /** Aplica el filtro de estado y vuelve a la primera página. */
   protected onStatusChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value as CharacterStatusFilter | '';
-    this.statusFilter.set(value);
-    this.currentPage.set(1);
-    this.emitQuery();
+    this.updateListQuery({
+      page: 1,
+      name: this.nameFilter(),
+      status: value,
+    });
   }
 
   /** Vuelve a pedir el listado con los filtros y la página actuales. */
@@ -165,11 +191,40 @@ export class CharacterList {
     this.loadPage(this.currentPage() + 1);
   }
 
-  /** Solicita una página concreta y vuelve al inicio del listado. */
+  /** Actualiza la página en la URL y vuelve al inicio del listado. */
   private loadPage(page: number): void {
-    this.currentPage.set(page);
-    this.emitQuery();
+    this.updateListQuery({
+      page,
+      name: this.nameFilter(),
+      status: this.statusFilter(),
+    });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /** Escribe página y filtros en la URL para poder recuperarlos después. */
+  private updateListQuery(query: CharacterQuery): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        page: query.page > 1 ? query.page : null,
+        name: query.name || null,
+        status: query.status || null,
+      },
+    });
+  }
+
+  /** Lee y valida los criterios del listado desde la URL. */
+  private readQuery(params: ParamMap): CharacterQuery {
+    const rawPage = Number(params.get('page'));
+    const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+    const name = params.get('name')?.trim() ?? '';
+    const statusValue = params.get('status') ?? '';
+    const status =
+      statusValue === 'alive' || statusValue === 'dead' || statusValue === 'unknown'
+        ? statusValue
+        : '';
+
+    return { page, name, status };
   }
 
   /** Envía la combinación actual de página y filtros. */

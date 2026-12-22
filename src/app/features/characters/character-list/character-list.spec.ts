@@ -3,6 +3,8 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { TestBed } from '@angular/core/testing';
 import { Character } from '../../../core/models/character.model';
 import { CharacterList } from './character-list';
@@ -42,10 +44,24 @@ describe('CharacterList', () => {
     results: [rick],
   };
 
+  const secondPage = {
+    info: {
+      count: 826,
+      pages: 42,
+      next: 'https://rickandmortyapi.com/api/character?page=3',
+      prev: 'https://rickandmortyapi.com/api/character?page=1',
+    },
+    results: [morty],
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CharacterList],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([{ path: 'characters', component: CharacterList }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
 
     httpMock = TestBed.inject(HttpTestingController);
@@ -55,13 +71,26 @@ describe('CharacterList', () => {
     httpMock.verify();
   });
 
-  it('debe renderizar las tarjetas de la primera página', async () => {
-    const fixture = TestBed.createComponent(CharacterList);
-
-    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=1').flush(firstPage);
-
+  /** Espera a que el listado pida una página y responde con el cuerpo indicado. */
+  async function flushCharacters(
+    fixture: { detectChanges(): void; whenStable(): Promise<unknown> },
+    expectedUrl: string,
+    body: object,
+  ): Promise<void> {
     fixture.detectChanges();
     await fixture.whenStable();
+    httpMock.expectOne(expectedUrl).flush(body);
+    fixture.detectChanges();
+    await fixture.whenStable();
+  }
+
+  it('debe renderizar las tarjetas de la primera página', async () => {
+    const fixture = TestBed.createComponent(CharacterList);
+    await flushCharacters(
+      fixture,
+      'https://rickandmortyapi.com/api/character?page=1',
+      firstPage,
+    );
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Personajes');
@@ -71,13 +100,24 @@ describe('CharacterList', () => {
     expect(compiled.textContent).toContain('Página 1 de 42');
   });
 
+  it('debe cargar la página indicada en la URL', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/characters?page=2', CharacterList);
+
+    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=2').flush(secondPage);
+    harness.detectChanges();
+
+    expect(harness.routeNativeElement?.textContent).toContain('Morty Smith');
+    expect(harness.routeNativeElement?.textContent).toContain('Página 2 de 42');
+  });
+
   it('debe cargar la página siguiente al pulsar Siguiente', async () => {
     const fixture = TestBed.createComponent(CharacterList);
-
-    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=1').flush(firstPage);
-
-    fixture.detectChanges();
-    await fixture.whenStable();
+    await flushCharacters(
+      fixture,
+      'https://rickandmortyapi.com/api/character?page=1',
+      firstPage,
+    );
 
     const compiled = fixture.nativeElement as HTMLElement;
     const nextButton = Array.from(compiled.querySelectorAll('button')).find(
@@ -86,16 +126,9 @@ describe('CharacterList', () => {
 
     nextButton?.click();
     fixture.detectChanges();
+    await fixture.whenStable();
 
-    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=2').flush({
-      info: {
-        count: 826,
-        pages: 42,
-        next: 'https://rickandmortyapi.com/api/character?page=3',
-        prev: 'https://rickandmortyapi.com/api/character?page=1',
-      },
-      results: [morty],
-    });
+    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=2').flush(secondPage);
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -107,9 +140,11 @@ describe('CharacterList', () => {
 
   it('debe buscar por nombre después del debounce y volver a la página 1', async () => {
     const fixture = TestBed.createComponent(CharacterList);
-    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=1').flush(firstPage);
-    fixture.detectChanges();
-    await fixture.whenStable();
+    await flushCharacters(
+      fixture,
+      'https://rickandmortyapi.com/api/character?page=1',
+      firstPage,
+    );
 
     const compiled = fixture.nativeElement as HTMLElement;
     const input = compiled.querySelector('input[type="search"]') as HTMLInputElement;
@@ -124,6 +159,8 @@ describe('CharacterList', () => {
     );
 
     await new Promise((resolve) => setTimeout(resolve, 450));
+    fixture.detectChanges();
+    await fixture.whenStable();
 
     httpMock
       .expectOne(
@@ -146,15 +183,18 @@ describe('CharacterList', () => {
 
   it('debe filtrar por estado y reiniciar la paginación', async () => {
     const fixture = TestBed.createComponent(CharacterList);
-    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=1').flush(firstPage);
-    fixture.detectChanges();
-    await fixture.whenStable();
+    await flushCharacters(
+      fixture,
+      'https://rickandmortyapi.com/api/character?page=1',
+      firstPage,
+    );
 
     const compiled = fixture.nativeElement as HTMLElement;
     const select = compiled.querySelector('select') as HTMLSelectElement;
     select.value = 'dead';
     select.dispatchEvent(new Event('change'));
     fixture.detectChanges();
+    await fixture.whenStable();
 
     httpMock
       .expectOne(
@@ -177,9 +217,11 @@ describe('CharacterList', () => {
 
   it('debe mostrar el estado vacío cuando la API responde 404', async () => {
     const fixture = TestBed.createComponent(CharacterList);
-    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=1').flush(firstPage);
-    fixture.detectChanges();
-    await fixture.whenStable();
+    await flushCharacters(
+      fixture,
+      'https://rickandmortyapi.com/api/character?page=1',
+      firstPage,
+    );
 
     const compiled = fixture.nativeElement as HTMLElement;
     const input = compiled.querySelector('input[type="search"]') as HTMLInputElement;
@@ -188,6 +230,8 @@ describe('CharacterList', () => {
     fixture.detectChanges();
 
     await new Promise((resolve) => setTimeout(resolve, 450));
+    fixture.detectChanges();
+    await fixture.whenStable();
 
     httpMock
       .expectOne(
@@ -206,6 +250,9 @@ describe('CharacterList', () => {
 
   it('debe mostrar el error y reintentar la consulta', async () => {
     const fixture = TestBed.createComponent(CharacterList);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
     httpMock
       .expectOne('https://rickandmortyapi.com/api/character?page=1')
       .flush('Error', { status: 500, statusText: 'Server Error' });
