@@ -16,6 +16,7 @@
   border: 0;
   border-radius: 999px;
   padding: 0.5rem 1rem;
+  min-block-size: var(--target-size);
   background: #97ce4c;
   color: #0f1720;
   font: inherit;

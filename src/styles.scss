@@ -1,9 +1,61 @@
 /* Estilos globales de la aplicación. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --target-size: 24px;
+}
+
+/* En pantallas táctiles los controles necesitan un área de toque mayor. */
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
 html,
 body {
   margin: 0;
   min-height: 100%;
+  min-block-size: 100dvh;
   font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background: #0f1720;
   color: #f4f7fb;
+  overflow-wrap: break-word;
+}
+
+img,
+video {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+:where(
+  button,
+  select,
+  textarea,
+  input:not([type="checkbox"], [type="radio"]),
+  [role="button"],
+  nav a
+) {
+  min-block-size: var(--target-size);
+}
+
+:where(nav a) {
+  display: inline-flex;
+  align-items: center;
 }

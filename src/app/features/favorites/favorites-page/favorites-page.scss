@@ -1,15 +1,31 @@
 .favorites {
-  padding: 1.5rem;
+  container: favoritos / inline-size;
+  padding-block: clamp(1rem, 3vw, 1.5rem);
+  padding-inline: max(1rem, env(safe-area-inset-left, 0px))
+    max(1rem, env(safe-area-inset-right, 0px));
 }
 
 h1 {
   margin: 0 0 1.25rem;
+  font-size: clamp(1.5rem, 1.25rem + 1.4vw, 2rem);
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
   gap: 1rem;
+}
+
+@container favoritos (inline-size < 18rem) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container favoritos (inline-size >= 40rem) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.25rem), 1fr));
+  }
 }
 
 .favorites__cta {
@@ -18,6 +34,9 @@ h1 {
 }
 
 .favorites__cta a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
   color: #97ce4c;
   font-weight: 600;
   text-decoration: none;

@@ -1,23 +1,27 @@
 .header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: safe center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.5rem;
+  gap: 0.75rem 1rem;
+  padding-block: 1rem;
+  padding-inline: max(1rem, env(safe-area-inset-left, 0px))
+    max(1rem, env(safe-area-inset-right, 0px));
   background: #16202b;
   border-bottom: 1px solid #2a3a4a;
 }
 
 .brand {
   color: #f4f7fb;
-  font-size: 1.15rem;
+  font-size: clamp(1rem, 0.92rem + 0.6vw, 1.15rem);
   font-weight: 700;
   text-decoration: none;
+  max-inline-size: 100%;
 }
 
 .nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
@@ -26,6 +30,7 @@
   text-decoration: none;
   padding: 0.4rem 0.75rem;
   border-radius: 999px;
+  min-block-size: var(--target-size);
 }
 
 .nav a.active,
