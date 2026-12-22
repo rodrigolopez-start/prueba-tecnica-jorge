@@ -1,0 +1,15 @@
+<section class="list">
+  <h1>Personajes</h1>
+
+  @if (loading()) {
+    <p>Cargando personajes...</p>
+  } @else if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else {
+    <div class="grid">
+      @for (character of characters(); track character.id) {
+        <app-character-card [character]="character" />
+      }
+    </div>
+  }
+</section>

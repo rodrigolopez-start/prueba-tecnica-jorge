@@ -1,0 +1,17 @@
+.list {
+  padding: 1.5rem;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.error {
+  color: #ff8a8a;
+}

@@ -1,0 +1,15 @@
+<article class="card">
+  <img
+    class="card__image"
+    [src]="character().image"
+    [alt]="'Imagen de ' + character().name"
+  />
+
+  <div class="card__body">
+    <h2 class="card__name">{{ character().name }}</h2>
+    <p class="card__species">{{ character().species }}</p>
+    <p class="card__status" [attr.data-status]="character().status">
+      {{ statusLabel(character().status) }}
+    </p>
+  </div>
+</article>
