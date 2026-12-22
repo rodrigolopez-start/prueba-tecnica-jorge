@@ -1,0 +1,13 @@
+.git
+.gitignore
+.angular
+.vscode
+node_modules
+dist
+coverage
+npm-debug.log
+README.md
+Prueba Tecnica FrontEnd.pdf
+Dockerfile
+docker-compose.yml
+.dockerignore
