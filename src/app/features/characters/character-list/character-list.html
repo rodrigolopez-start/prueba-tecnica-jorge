@@ -26,11 +26,14 @@
   </form>
 
   @if (loading()) {
-    <p>Cargando personajes...</p>
+    <app-loading-spinner message="Cargando personajes..." />
   } @else if (error()) {
-    <p class="error">{{ error() }}</p>
+    <app-error-state [message]="error() ?? ''" (retry)="retry()" />
   } @else if (characters().length === 0) {
-    <p>No se encontraron personajes.</p>
+    <app-empty-state
+      title="No se encontraron personajes."
+      description="Prueba con otro nombre o estado."
+    />
   } @else {
     <div class="grid">
       @for (character of characters(); track character.id) {

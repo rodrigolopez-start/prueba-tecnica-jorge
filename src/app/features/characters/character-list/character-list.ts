@@ -17,6 +17,9 @@ import {
 } from '../../../core/models/character.model';
 import { CharacterService } from '../../../core/services/character.service';
 import { CharacterCard } from '../../../shared/character-card/character-card';
+import { EmptyState } from '../../../shared/empty-state/empty-state';
+import { ErrorState } from '../../../shared/error-state/error-state';
+import { LoadingSpinner } from '../../../shared/loading-spinner/loading-spinner';
 
 /** Criterios actuales del listado: página, nombre y estado. */
 interface CharacterQuery {
@@ -28,7 +31,7 @@ interface CharacterQuery {
 /** Página con el listado paginado, búsqueda y filtro de personajes. */
 @Component({
   selector: 'app-character-list',
-  imports: [CharacterCard],
+  imports: [CharacterCard, EmptyState, ErrorState, LoadingSpinner],
   templateUrl: './character-list.html',
   styleUrl: './character-list.scss',
 })
@@ -81,12 +84,6 @@ export class CharacterList {
 
     this.queryRequests
       .pipe(
-        distinctUntilChanged(
-          (previous, current) =>
-            previous.page === current.page &&
-            previous.name === current.name &&
-            previous.status === current.status,
-        ),
         tap(() => {
           this.loading.set(true);
           this.error.set(null);
@@ -142,6 +139,11 @@ export class CharacterList {
     const value = (event.target as HTMLSelectElement).value as CharacterStatusFilter | '';
     this.statusFilter.set(value);
     this.currentPage.set(1);
+    this.emitQuery();
+  }
+
+  /** Vuelve a pedir el listado con los filtros y la página actuales. */
+  protected retry(): void {
     this.emitQuery();
   }
 

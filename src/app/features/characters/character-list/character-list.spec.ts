@@ -174,4 +174,58 @@ describe('CharacterList', () => {
     expect(compiled.textContent).toContain('Adjudicator Rick');
     expect(compiled.textContent).toContain('Muerto');
   });
+
+  it('debe mostrar el estado vacío cuando la API responde 404', async () => {
+    const fixture = TestBed.createComponent(CharacterList);
+    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=1').flush(firstPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const input = compiled.querySelector('input[type="search"]') as HTMLInputElement;
+    input.value = 'zzzz-no-existe';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    await new Promise((resolve) => setTimeout(resolve, 450));
+
+    httpMock
+      .expectOne(
+        (request) =>
+          request.url === 'https://rickandmortyapi.com/api/character' &&
+          request.params.get('name') === 'zzzz-no-existe',
+      )
+      .flush({ error: 'There is nothing here' }, { status: 404, statusText: 'Not Found' });
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(compiled.textContent).toContain('No se encontraron personajes.');
+    expect(compiled.textContent).toContain('Prueba con otro nombre o estado.');
+  });
+
+  it('debe mostrar el error y reintentar la consulta', async () => {
+    const fixture = TestBed.createComponent(CharacterList);
+    httpMock
+      .expectOne('https://rickandmortyapi.com/api/character?page=1')
+      .flush('Error', { status: 500, statusText: 'Server Error' });
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).toContain('No se pudo cargar el listado de personajes.');
+
+    const retryButton = Array.from(compiled.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes('Reintentar'),
+    );
+    retryButton?.click();
+    fixture.detectChanges();
+
+    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=1').flush(firstPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(compiled.textContent).toContain('Rick Sanchez');
+  });
 });
