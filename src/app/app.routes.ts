@@ -1,11 +1,30 @@
 import { Routes } from '@angular/router';
-import { CharacterDetail } from './features/characters/character-detail/character-detail';
-import { CharacterList } from './features/characters/character-list/character-list';
-import { FavoritesPage } from './features/favorites/favorites-page/favorites-page';
 
+/**
+ * Rutas de la aplicación.
+ * Cada pantalla se carga bajo demanda para no incluirla en el bundle inicial.
+ */
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'characters' },
-  { path: 'characters', component: CharacterList },
-  { path: 'characters/:id', component: CharacterDetail },
-  { path: 'favorites', component: FavoritesPage },
+  {
+    path: 'characters',
+    loadComponent: () =>
+      import('./features/characters/character-list/character-list').then(
+        (module) => module.CharacterList,
+      ),
+  },
+  {
+    path: 'characters/:id',
+    loadComponent: () =>
+      import('./features/characters/character-detail/character-detail').then(
+        (module) => module.CharacterDetail,
+      ),
+  },
+  {
+    path: 'favorites',
+    loadComponent: () =>
+      import('./features/favorites/favorites-page/favorites-page').then(
+        (module) => module.FavoritesPage,
+      ),
+  },
 ];

@@ -60,6 +60,8 @@ describe('FavoritesPage', () => {
     expect(compiled.querySelector('a.card__link')?.getAttribute('href')).toBe(
       '/characters/1?origen=favoritos',
     );
+    expect(compiled.querySelector('img')?.getAttribute('loading')).toBe('eager');
+    expect(compiled.querySelector('img')?.getAttribute('fetchpriority')).toBe('high');
   });
 
   it('debe quitar un favorito y mostrar el estado vacío', async () => {

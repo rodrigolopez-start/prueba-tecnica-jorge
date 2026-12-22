@@ -102,6 +102,36 @@ describe('CharacterList', () => {
     expect(compiled.textContent).toContain('Página 1 de 42');
   });
 
+  it('debe priorizar las primeras imágenes y diferir las que quedan fuera de la vista inicial', async () => {
+    const characters = Array.from({ length: 7 }, (_, index) => ({
+      ...rick,
+      id: index + 1,
+      name: `Personaje ${index + 1}`,
+      image: `https://rickandmortyapi.com/api/character/avatar/${index + 1}.jpeg`,
+    }));
+
+    const fixture = TestBed.createComponent(CharacterList);
+    await flushCharacters(
+      fixture,
+      'https://rickandmortyapi.com/api/character?page=1',
+      {
+        info: { count: 7, pages: 1, next: null, prev: null },
+        results: characters,
+      },
+    );
+
+    const images = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('img'),
+    );
+
+    expect(images[0]?.getAttribute('loading')).toBe('eager');
+    expect(images[0]?.getAttribute('fetchpriority')).toBe('high');
+    expect(images[5]?.getAttribute('loading')).toBe('eager');
+    expect(images[5]?.getAttribute('fetchpriority')).toBeNull();
+    expect(images[6]?.getAttribute('loading')).toBe('lazy');
+    expect(images[6]?.getAttribute('fetchpriority')).toBeNull();
+  });
+
   it('debe cargar la página indicada en la URL', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/characters?page=2', CharacterList);

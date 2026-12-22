@@ -41,6 +41,10 @@ describe('CharacterCard', () => {
 
     expect(image?.getAttribute('src')).toBe(character.image);
     expect(image?.getAttribute('alt')).toBe('Imagen de Rick Sanchez');
+    expect(image?.getAttribute('loading')).toBe('lazy');
+    expect(image?.getAttribute('fetchpriority')).toBeNull();
+    expect(image?.getAttribute('width')).toBe('300');
+    expect(image?.getAttribute('height')).toBe('300');
     expect(compiled.textContent).toContain('Rick Sanchez');
     expect(compiled.textContent).toContain('Human');
     expect(compiled.textContent).toContain('Vivo');
@@ -48,5 +52,17 @@ describe('CharacterCard', () => {
     expect(compiled.querySelector('button')?.getAttribute('aria-label')).toBe(
       'Agregar a favoritos: Rick Sanchez',
     );
+  });
+
+  it('debe cargar de inmediato y con prioridad la imagen principal', async () => {
+    const fixture = TestBed.createComponent(CharacterCard);
+    fixture.componentRef.setInput('character', character);
+    fixture.componentRef.setInput('imageLoading', 'eager');
+    fixture.componentRef.setInput('imagePriority', true);
+    await fixture.whenStable();
+
+    const image = (fixture.nativeElement as HTMLElement).querySelector('img');
+    expect(image?.getAttribute('loading')).toBe('eager');
+    expect(image?.getAttribute('fetchpriority')).toBe('high');
   });
 });

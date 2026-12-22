@@ -102,6 +102,8 @@ src/app/
 - **Favoritos en un servicio con Signals y `LocalStorage`.** La clave es `rick-and-morty-favorites`. Se guarda una copia del personaje para pintar la sección de favoritos sin volver a pedir cada detalle. Los duplicados se evitan por `id`. Si el dato guardado es inválido, el listado inicia vacío.
 - **Componentes reutilizables.** La tarjeta, el botón de favorito, el spinner, el error y el vacío se comparten entre listado, detalle y favoritos.
 - **Estilos SCSS y diseño responsive.** La grilla usa `auto-fill` y `minmax()`, los filtros se apilan en pantallas chicas y el detalle pasa de una columna a dos cuando hay espacio. No se añadió una librería de UI para mantener el proyecto liviano.
+- **Carga diferida de rutas.** Listado, detalle y favoritos se importan con `loadComponent()`. El bundle inicial solo incluye el armazón de la aplicación; cada pantalla se descarga al entrar a su ruta.
+- **Carga diferida de imágenes.** En listado y favoritos, las primeras seis tarjetas se piden de inmediato y la primera lleva `fetchpriority="high"`. El resto usa `loading="lazy"`. La imagen del detalle se carga con prioridad alta porque es el contenido principal de esa pantalla.
 - **Docker de desarrollo.** La imagen usa Node 24 Alpine y `ng serve` en el puerto 4200, con volúmenes para recarga en caliente. Es el entorno principal de trabajo de esta prueba.
 
 ## Pruebas

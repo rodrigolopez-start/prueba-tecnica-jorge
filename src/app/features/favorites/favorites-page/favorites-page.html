@@ -11,10 +11,12 @@
     </p>
   } @else {
     <div class="grid">
-      @for (character of favorites(); track character.id) {
+      @for (character of favorites(); track character.id; let index = $index) {
         <app-character-card
           [character]="character"
           [detailQueryParams]="detailQueryParams"
+          [imageLoading]="index < 6 ? 'eager' : 'lazy'"
+          [imagePriority]="index === 0"
         />
       }
     </div>

@@ -9,6 +9,10 @@
       class="card__image"
       [src]="character().image"
       [alt]="'Imagen de ' + character().name"
+      width="300"
+      height="300"
+      [attr.loading]="imageLoading()"
+      [attr.fetchpriority]="imagePriority() ? 'high' : null"
     />
 
     <div class="card__body">

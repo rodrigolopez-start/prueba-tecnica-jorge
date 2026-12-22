@@ -17,6 +17,15 @@ export class CharacterCard {
   /** Parámetros extra para que el detalle sepa desde qué sección se abrió. */
   readonly detailQueryParams = input<Params>({});
 
+  /**
+   * Estrategia de carga de la imagen.
+   * `eager` para las tarjetas visibles al entrar; `lazy` para las que quedan fuera de pantalla.
+   */
+  readonly imageLoading = input<'eager' | 'lazy'>('lazy');
+
+  /** Marca la imagen principal de la vista para que el navegador la pida antes. */
+  readonly imagePriority = input(false);
+
   /** Conserva página y filtros del listado cuando no hay parámetros propios. */
   protected readonly queryParamsHandling = computed(() =>
     Object.keys(this.detailQueryParams()).length > 0 ? '' : 'preserve',

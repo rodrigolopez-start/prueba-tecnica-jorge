@@ -36,8 +36,12 @@
     />
   } @else {
     <div class="grid">
-      @for (character of characters(); track character.id) {
-        <app-character-card [character]="character" />
+      @for (character of characters(); track character.id; let index = $index) {
+        <app-character-card
+          [character]="character"
+          [imageLoading]="index < 6 ? 'eager' : 'lazy'"
+          [imagePriority]="index === 0"
+        />
       }
     </div>
   }

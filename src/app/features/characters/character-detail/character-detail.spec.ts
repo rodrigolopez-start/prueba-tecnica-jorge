@@ -64,6 +64,10 @@ describe('CharacterDetail', () => {
     expect(compiled.textContent).toContain('Volver al listado');
     expect(compiled.querySelector('.detail__back')?.getAttribute('href')).toBe('/characters');
     expect(compiled.textContent).toContain('Agregar a favoritos');
+    expect(compiled.querySelector('.detail__image')?.getAttribute('fetchpriority')).toBe(
+      'high',
+    );
+    expect(compiled.querySelector('.detail__image')?.getAttribute('loading')).toBeNull();
   });
 
   it('debe volver a favoritos cuando el detalle se abrió desde esa sección', async () => {
