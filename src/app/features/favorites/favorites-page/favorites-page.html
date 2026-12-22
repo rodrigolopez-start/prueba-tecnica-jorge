@@ -1,4 +1,22 @@
 <section class="favorites">
   <h1>Favoritos</h1>
-  <p>Esta sección estará disponible en un paso posterior.</p>
+
+  @if (favorites().length === 0) {
+    <app-empty-state
+      title="Todavía no tienes favoritos."
+      description="Agrega personajes desde el listado o el detalle."
+    />
+    <p class="favorites__cta">
+      <a routerLink="/characters">Ir al listado de personajes</a>
+    </p>
+  } @else {
+    <div class="grid">
+      @for (character of favorites(); track character.id) {
+        <app-character-card
+          [character]="character"
+          [detailQueryParams]="detailQueryParams"
+        />
+      }
+    </div>
+  }
 </section>

@@ -20,10 +20,15 @@ describe('CharacterCard', () => {
   };
 
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [CharacterCard],
       providers: [provideRouter([])],
     }).compileComponents();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
   });
 
   it('debe mostrar imagen, nombre, especie y estado', async () => {
@@ -40,5 +45,8 @@ describe('CharacterCard', () => {
     expect(compiled.textContent).toContain('Human');
     expect(compiled.textContent).toContain('Vivo');
     expect(compiled.querySelector('a')?.getAttribute('href')).toBe('/characters/1');
+    expect(compiled.querySelector('button')?.getAttribute('aria-label')).toBe(
+      'Agregar a favoritos: Rick Sanchez',
+    );
   });
 });

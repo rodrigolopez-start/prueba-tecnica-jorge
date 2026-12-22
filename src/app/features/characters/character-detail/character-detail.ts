@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, of, Subject, switchMap, tap } from 'rxjs';
@@ -11,12 +11,13 @@ import {
 import { CharacterService } from '../../../core/services/character.service';
 import { EmptyState } from '../../../shared/empty-state/empty-state';
 import { ErrorState } from '../../../shared/error-state/error-state';
+import { FavoriteButton } from '../../../shared/favorite-button/favorite-button';
 import { LoadingSpinner } from '../../../shared/loading-spinner/loading-spinner';
 
 /** Pantalla independiente con el detalle de un personaje. */
 @Component({
   selector: 'app-character-detail',
-  imports: [RouterLink, EmptyState, ErrorState, LoadingSpinner],
+  imports: [RouterLink, EmptyState, ErrorState, FavoriteButton, LoadingSpinner],
   templateUrl: './character-detail.html',
   styleUrl: './character-detail.scss',
 })
@@ -26,6 +27,9 @@ export class CharacterDetail {
 
   /** Identificador recibido desde la ruta `/characters/:id`. */
   readonly id = input.required<string>();
+
+  /** Sección de origen, por ejemplo `favoritos`, recibida como query param. */
+  readonly origen = input('');
 
   /** Personaje cargado desde la API. */
   protected readonly character = signal<Character | null>(null);
@@ -38,6 +42,19 @@ export class CharacterDetail {
 
   /** Indica que el identificador no corresponde a un personaje. */
   protected readonly notFound = signal(false);
+
+  /** Destino del enlace de regreso según la sección de origen. */
+  protected readonly backLink = computed(() =>
+    this.origen() === 'favoritos' ? '/favorites' : '/characters',
+  );
+
+  /** Texto del enlace de regreso. */
+  protected readonly backLabel = computed(() =>
+    this.origen() === 'favoritos' ? 'Volver a favoritos' : 'Volver al listado',
+  );
+
+  /** Conserva página y filtros solo cuando se vuelve al listado. */
+  protected readonly preserveListQuery = computed(() => this.origen() !== 'favoritos');
 
   constructor() {
     this.detailRequests

@@ -1,19 +1,24 @@
-<a
-  class="card"
-  [routerLink]="['/characters', character().id]"
-  queryParamsHandling="preserve"
->
-  <img
-    class="card__image"
-    [src]="character().image"
-    [alt]="'Imagen de ' + character().name"
-  />
+<article class="card">
+  <a
+    class="card__link"
+    [routerLink]="['/characters', character().id]"
+    [queryParams]="detailQueryParams()"
+    [queryParamsHandling]="queryParamsHandling()"
+  >
+    <img
+      class="card__image"
+      [src]="character().image"
+      [alt]="'Imagen de ' + character().name"
+    />
 
-  <div class="card__body">
-    <h2 class="card__name">{{ character().name }}</h2>
-    <p class="card__species">{{ character().species }}</p>
-    <p class="card__status" [attr.data-status]="character().status">
-      {{ statusLabel(character().status) }}
-    </p>
-  </div>
-</a>
+    <div class="card__body">
+      <h2 class="card__name">{{ character().name }}</h2>
+      <p class="card__species">{{ character().species }}</p>
+      <p class="card__status" [attr.data-status]="character().status">
+        {{ statusLabel(character().status) }}
+      </p>
+    </div>
+  </a>
+
+  <app-favorite-button class="card__favorite" [character]="character()" />
+</article>

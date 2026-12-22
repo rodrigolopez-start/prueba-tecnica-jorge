@@ -1,0 +1,36 @@
+.favorite {
+  display: inline-flex;
+  align-items: safe center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-inline-size: 2.5rem;
+  min-block-size: 2.5rem;
+  border: 1px solid #2a3a4a;
+  border-radius: 999px;
+  padding: 0.4rem;
+  background: #16202b;
+  color: #c5d0dc;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.favorite--labeled {
+  padding: 0.5rem 0.9rem;
+}
+
+.favorite--active {
+  border-color: #97ce4c;
+  color: #97ce4c;
+}
+
+.favorite:hover,
+.favorite:focus-visible {
+  border-color: #97ce4c;
+}
+
+.favorite__icon {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  flex: none;
+}

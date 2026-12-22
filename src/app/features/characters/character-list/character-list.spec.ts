@@ -55,6 +55,7 @@ describe('CharacterList', () => {
   };
 
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [CharacterList],
       providers: [
@@ -69,6 +70,7 @@ describe('CharacterList', () => {
 
   afterEach(() => {
     httpMock.verify();
+    localStorage.clear();
   });
 
   /** Espera a que el listado pida una página y responde con el cuerpo indicado. */

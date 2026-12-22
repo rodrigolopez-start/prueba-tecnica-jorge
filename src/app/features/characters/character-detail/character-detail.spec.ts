@@ -30,6 +30,7 @@ describe('CharacterDetail', () => {
   };
 
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [CharacterDetail],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
@@ -40,6 +41,7 @@ describe('CharacterDetail', () => {
 
   afterEach(() => {
     httpMock.verify();
+    localStorage.clear();
   });
 
   it('debe mostrar la información del personaje', async () => {
@@ -61,6 +63,23 @@ describe('CharacterDetail', () => {
     expect(compiled.textContent).toContain('2');
     expect(compiled.textContent).toContain('Volver al listado');
     expect(compiled.querySelector('.detail__back')?.getAttribute('href')).toBe('/characters');
+    expect(compiled.textContent).toContain('Agregar a favoritos');
+  });
+
+  it('debe volver a favoritos cuando el detalle se abrió desde esa sección', async () => {
+    const fixture = TestBed.createComponent(CharacterDetail);
+    fixture.componentRef.setInput('id', '1');
+    fixture.componentRef.setInput('origen', 'favoritos');
+    fixture.detectChanges();
+
+    httpMock.expectOne('https://rickandmortyapi.com/api/character/1').flush(rick);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).toContain('Volver a favoritos');
+    expect(compiled.querySelector('.detail__back')?.getAttribute('href')).toBe('/favorites');
+    expect(compiled.textContent).toContain('Agregar a favoritos');
   });
 
   it('debe mostrar el estado vacío cuando el personaje no existe', async () => {

@@ -1,5 +1,9 @@
 <section class="detail">
-  <a class="detail__back" routerLink="/characters" queryParamsHandling="preserve">
+  <a
+    class="detail__back"
+    [routerLink]="backLink()"
+    [queryParamsHandling]="preserveListQuery() ? 'preserve' : ''"
+  >
     <svg
       class="detail__back-icon"
       aria-hidden="true"
@@ -12,7 +16,7 @@
     >
       <path d="M15 18l-6-6 6-6" />
     </svg>
-    <span>Volver al listado</span>
+    <span>{{ backLabel() }}</span>
   </a>
 
   @if (loading()) {
@@ -33,7 +37,10 @@
       />
 
       <div class="detail__info">
-        <h1>{{ current.name }}</h1>
+        <div class="detail__heading">
+          <h1>{{ current.name }}</h1>
+          <app-favorite-button [character]="current" [showLabel]="true" />
+        </div>
 
         <dl>
           <div>

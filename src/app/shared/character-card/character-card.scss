@@ -1,16 +1,20 @@
 .card {
-  display: block;
+  position: relative;
   overflow: hidden;
   background: #16202b;
   border: 1px solid #2a3a4a;
   border-radius: 1rem;
-  color: inherit;
-  text-decoration: none;
 }
 
 .card:hover,
-.card:focus-visible {
+.card:focus-within {
   border-color: #97ce4c;
+}
+
+.card__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
 }
 
 .card__image {
@@ -53,4 +57,10 @@
 
 .card__status[data-status='unknown'] {
   color: #f0c36a;
+}
+
+.card__favorite {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
 }

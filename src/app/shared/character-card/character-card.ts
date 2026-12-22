@@ -1,17 +1,26 @@
-import { Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, input } from '@angular/core';
+import { Params, RouterLink } from '@angular/router';
 import { Character, CharacterStatus } from '../../core/models/character.model';
+import { FavoriteButton } from '../favorite-button/favorite-button';
 
 /** Tarjeta reutilizable con imagen, nombre, especie y estado. */
 @Component({
   selector: 'app-character-card',
-  imports: [RouterLink],
+  imports: [RouterLink, FavoriteButton],
   templateUrl: './character-card.html',
   styleUrl: './character-card.scss',
 })
 export class CharacterCard {
   /** Personaje que se muestra en la tarjeta. */
   readonly character = input.required<Character>();
+
+  /** Parámetros extra para que el detalle sepa desde qué sección se abrió. */
+  readonly detailQueryParams = input<Params>({});
+
+  /** Conserva página y filtros del listado cuando no hay parámetros propios. */
+  protected readonly queryParamsHandling = computed(() =>
+    Object.keys(this.detailQueryParams()).length > 0 ? '' : 'preserve',
+  );
 
   /** Traduce el estado de la API a una etiqueta en español. */
   protected statusLabel(status: CharacterStatus): string {
