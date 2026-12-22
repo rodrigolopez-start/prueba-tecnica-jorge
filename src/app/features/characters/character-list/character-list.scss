@@ -6,6 +6,41 @@ h1 {
   margin: 0 0 1.25rem;
 }
 
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: #c5d0dc;
+  font-size: 0.9rem;
+}
+
+.filters input,
+.filters select {
+  min-width: 220px;
+  border: 1px solid #2a3a4a;
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  background: #16202b;
+  color: #f4f7fb;
+  font: inherit;
+}
+
+.filters select {
+  appearance: none;
+  padding-right: 2.4rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23c5d0dc' d='M1.4.6 6 5.2 10.6.6 12 2 6 8 0 2z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 0.75rem;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));

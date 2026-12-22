@@ -32,6 +32,16 @@ describe('CharacterList', () => {
     image: 'https://rickandmortyapi.com/api/character/avatar/2.jpeg',
   };
 
+  const firstPage = {
+    info: {
+      count: 826,
+      pages: 42,
+      next: 'https://rickandmortyapi.com/api/character?page=2',
+      prev: null,
+    },
+    results: [rick],
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CharacterList],
@@ -48,15 +58,7 @@ describe('CharacterList', () => {
   it('debe renderizar las tarjetas de la primera página', async () => {
     const fixture = TestBed.createComponent(CharacterList);
 
-    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=1').flush({
-      info: {
-        count: 826,
-        pages: 42,
-        next: 'https://rickandmortyapi.com/api/character?page=2',
-        prev: null,
-      },
-      results: [rick],
-    });
+    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=1').flush(firstPage);
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -72,15 +74,7 @@ describe('CharacterList', () => {
   it('debe cargar la página siguiente al pulsar Siguiente', async () => {
     const fixture = TestBed.createComponent(CharacterList);
 
-    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=1').flush({
-      info: {
-        count: 826,
-        pages: 42,
-        next: 'https://rickandmortyapi.com/api/character?page=2',
-        prev: null,
-      },
-      results: [rick],
-    });
+    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=1').flush(firstPage);
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -109,5 +103,75 @@ describe('CharacterList', () => {
     expect(compiled.textContent).toContain('Morty Smith');
     expect(compiled.textContent).toContain('Página 2 de 42');
     expect(compiled.textContent).not.toContain('Rick Sanchez');
+  });
+
+  it('debe buscar por nombre después del debounce y volver a la página 1', async () => {
+    const fixture = TestBed.createComponent(CharacterList);
+    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=1').flush(firstPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const input = compiled.querySelector('input[type="search"]') as HTMLInputElement;
+    input.value = 'rick';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    httpMock.expectNone(
+      (request) =>
+        request.url === 'https://rickandmortyapi.com/api/character' &&
+        request.params.get('name') === 'rick',
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 450));
+
+    httpMock
+      .expectOne(
+        (request) =>
+          request.url === 'https://rickandmortyapi.com/api/character' &&
+          request.params.get('page') === '1' &&
+          request.params.get('name') === 'rick',
+      )
+      .flush({
+        info: { count: 1, pages: 1, next: null, prev: null },
+        results: [rick],
+      });
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(compiled.textContent).toContain('Rick Sanchez');
+    expect(compiled.textContent).toContain('Página 1 de 1');
+  });
+
+  it('debe filtrar por estado y reiniciar la paginación', async () => {
+    const fixture = TestBed.createComponent(CharacterList);
+    httpMock.expectOne('https://rickandmortyapi.com/api/character?page=1').flush(firstPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const select = compiled.querySelector('select') as HTMLSelectElement;
+    select.value = 'dead';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    httpMock
+      .expectOne(
+        (request) =>
+          request.url === 'https://rickandmortyapi.com/api/character' &&
+          request.params.get('page') === '1' &&
+          request.params.get('status') === 'dead',
+      )
+      .flush({
+        info: { count: 1, pages: 1, next: null, prev: null },
+        results: [{ ...rick, status: 'Dead', name: 'Adjudicator Rick' }],
+      });
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(compiled.textContent).toContain('Adjudicator Rick');
+    expect(compiled.textContent).toContain('Muerto');
   });
 });

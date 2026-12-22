@@ -1,10 +1,36 @@
 <section class="list">
   <h1>Personajes</h1>
 
+  <form class="filters" (submit)="$event.preventDefault()">
+    <label>
+      Buscar por nombre
+      <input
+        type="search"
+        name="name"
+        [value]="nameDraft()"
+        (input)="onNameInput($event)"
+        placeholder="Ejemplo: Rick"
+        autocomplete="off"
+      />
+    </label>
+
+    <label>
+      Estado
+      <select name="status" [value]="statusFilter()" (change)="onStatusChange($event)">
+        <option value="">Todos</option>
+        <option value="alive">Vivo</option>
+        <option value="dead">Muerto</option>
+        <option value="unknown">Desconocido</option>
+      </select>
+    </label>
+  </form>
+
   @if (loading()) {
     <p>Cargando personajes...</p>
   } @else if (error()) {
     <p class="error">{{ error() }}</p>
+  } @else if (characters().length === 0) {
+    <p>No se encontraron personajes.</p>
   } @else {
     <div class="grid">
       @for (character of characters(); track character.id) {

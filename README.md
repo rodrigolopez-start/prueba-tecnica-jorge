@@ -2,7 +2,7 @@
 
 Aplicación web en Angular para visualizar, buscar y gestionar personajes de Rick and Morty mediante la API pública [https://rickandmortyapi.com/api](https://rickandmortyapi.com/api).
 
-Este repositorio ya incluye el proyecto Angular en Docker, el listado de personajes en tarjetas y la paginación con la API.
+Este repositorio ya incluye el proyecto Angular en Docker, el listado de personajes, la paginación y la búsqueda con filtros.
 
 ## Requisitos
 
@@ -45,4 +45,5 @@ Luego abre [http://localhost:4200](http://localhost:4200).
 - Modelos tipados y `CharacterService` para listar personajes y consultar un detalle.
 - Encabezado con navegación, ruta `/characters` y tarjetas reutilizables.
 - Paginación con los metadatos `page`, `pages`, `next` y `prev` de la API.
-- Los siguientes pasos incorporarán la búsqueda, el detalle y los favoritos.
+- Búsqueda por nombre con debounce y filtro por estado.
+- Los siguientes pasos incorporarán el detalle y los favoritos.
