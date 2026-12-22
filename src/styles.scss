@@ -1,4 +1,14 @@
 /* Estilos globales de la aplicación. */
+@font-face {
+  font-family: "Get Schwifty";
+  src:
+    url("/fonts/get-schwifty.woff2") format("woff2"),
+    url("/fonts/get-schwifty.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 *,
 *::before,
 *::after {

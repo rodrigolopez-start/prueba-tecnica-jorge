@@ -4,8 +4,7 @@ import { routes } from '../../app.routes';
 import { Header } from './header';
 
 describe('Header', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(async () => {3dd
       imports: [Header],
       providers: [provideRouter(routes)],
     }).compileComponents();

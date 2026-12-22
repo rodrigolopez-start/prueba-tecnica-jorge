@@ -1,6 +1,14 @@
+:host {
+  display: block;
+  block-size: 100%;
+}
+
 .card {
   position: relative;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
+  block-size: 100%;
   background: #16202b;
   border: 1px solid #2a3a4a;
   border-radius: 1rem;
@@ -12,7 +20,9 @@
 }
 
 .card__link {
-  display: block;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   color: inherit;
   text-decoration: none;
 }
