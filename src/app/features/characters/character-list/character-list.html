@@ -12,4 +12,16 @@
       }
     </div>
   }
+
+  @if (totalPages() > 0) {
+    <nav class="pagination" aria-label="Paginación de personajes">
+      <button type="button" (click)="goToPrevious()" [disabled]="!hasPrevious() || loading()">
+        Anterior
+      </button>
+      <p>Página {{ currentPage() }} de {{ totalPages() }}</p>
+      <button type="button" (click)="goToNext()" [disabled]="!hasNext() || loading()">
+        Siguiente
+      </button>
+    </nav>
+  }
 </section>

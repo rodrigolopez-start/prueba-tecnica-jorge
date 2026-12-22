@@ -15,3 +15,34 @@ h1 {
 .error {
   color: #ff8a8a;
 }
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.pagination p {
+  margin: 0;
+  color: #c5d0dc;
+}
+
+.pagination button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  background: #97ce4c;
+  color: #0f1720;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  background: #2a3a4a;
+  color: #8b98a5;
+  cursor: not-allowed;
+}
