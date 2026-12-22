@@ -1,5 +1,18 @@
 <main class="inicio">
   <h1>{{ title() }}</h1>
+
+  @if (loading()) {
+    <p>Consultando la API de personajes...</p>
+  } @else if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else {
+    <p>La API respondió con {{ total() }} personajes.</p>
+    <ul>
+      @for (name of previewNames(); track name) {
+        <li>{{ name }}</li>
+      }
+    </ul>
+  }
 </main>
 
 <router-outlet />
